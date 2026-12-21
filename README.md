@@ -50,4 +50,4 @@ Open [the dashboard](http://localhost:8765/). On later runs, use the activation 
 
 [Replay workflow](fake-server/README.md) · [Listener workflow](listener/README.md) · [MIT license](LICENSE)
 
-The counter totals release asset downloads, including repeat and owner downloads. GitHub does not expose a unique person count for individual file downloads. The hybrid score uses experimental weights and has no validated action levels.
+The hybrid score uses experimental weights and has no validated action levels.
