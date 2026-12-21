@@ -1,6 +1,7 @@
 # Motion Lab · Captury
 
-[![Release ZIP downloads](https://img.shields.io/github/downloads/carlofurore-bit/motion-ergonomics/total?label=release%20downloads)](https://github.com/carlofurore-bit/motion-ergonomics/releases)
+[![Release ZIP downloads](https://img.shields.io/github/downloads/carlofurore-bit/motion-ergonomics/total?label=release%20downloads)]
+(https://github.com/carlofurore-bit/motion-ergonomics/releases)
 [Download the project ZIP](https://github.com/carlofurore-bit/motion-ergonomics/releases/latest/download/motion-ergonomics.zip) · [Download the offline manual](https://github.com/carlofurore-bit/motion-ergonomics/releases/latest/download/manual.html) · [Troubleshooting](TROUBLESHOOTING.md)
 
 Watch a 3D skeleton and floor projection, check posture warnings, and compare the RULA worksheet estimate with an experimental movement score.
