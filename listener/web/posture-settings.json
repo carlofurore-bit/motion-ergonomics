@@ -1,0 +1,7 @@
+{
+  "trunk": { "angleDegrees": 30, "holdSeconds": 2 },
+  "arm": { "angleDegrees": 90, "holdSeconds": 3 },
+  "maxSampleGapSeconds": 0.5,
+  "smoothingSeconds": 0.3,
+  "graceSeconds": 0.5
+}

@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+*.bak
+*.ndjson
+!fake-server/recordings/captury-20261209-170611.ndjson
+~$*

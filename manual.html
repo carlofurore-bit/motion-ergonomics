@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Lab | Setup guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#142d40;font:17px/1.55 system-ui}
+main{width:min(850px,94%);margin:2rem auto 5rem}header,section{padding:clamp(16px,4vw,36px);border-radius:16px;margin:16px 0;background:white}
+header,pre{background:#102638;color:#ecf9ff}h1,h2,h3{line-height:1.2;margin:.4em 0}header a{color:#90f3cd;margin-right:1em}
+input,button{font:inherit;padding:.45em;border-radius:6px;border:1px solid #90abbb;max-width:100%}button{background:#086351;color:white;cursor:pointer}
+pre{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px;font-size:15px}summary{cursor:pointer;font-weight:650}details{padding:12px 0;border-bottom:1px solid #dfe7ea}
+label{display:block;margin:10px 0}a{color:#066451}p{margin:.75em 0}input[type=checkbox]{accent-color:#086351}
+</style></head>
+<body><main><header><h1>Motion Lab setup</h1>
+<p>Choose a recorded session or connect the listener to Captury Live.</p>
+<nav><a href="#demo">100-second demo</a><a href="#live">Live cameras</a><a href="#checks">Diagnostics</a><a href="#scores">Scores</a></nav></header>
+<section><h2>Start in Ubuntu</h2>
+<p>Extract the project ZIP. In VS Code, connect to WSL and open the extracted folder containing both <code>fake-server</code> and <code>listener</code>. Run commands from this folder. Use Ubuntu 24.04 with Python 3.12 for the tested live SDK setup.</p>
+<pre>python3 --version
+ls fake-server listener</pre>
+<p>When a command keeps running, leave its terminal open. Stop it with Ctrl+C before changing modes.</p></section>
+<section id="demo"><h2>Replay the 100-second capture</h2>
+<p>Both programs run on the same PC. Python 3 includes everything required for replay. The recording is in <code>fake-server/recordings/</code>.</p>
+<h3>Terminal 1 · Local server</h3><pre>python3 fake-server/replay_captury.py --loop</pre>
+<p>Wait for “Ready” on 127.0.0.1 port 5101. The server waits for one listener.</p>
+<h3>Terminal 2 · Listener</h3><pre>python3 listener/listener.py --fake</pre>
+<p>Open <a href="http://localhost:8765/">the dashboard</a>. Check for Streaming and 87 joints. The frame counter advances through 5,001 poses, then restarts. Omit <code>--loop</code> to replay once. The browser samples the latest pose, so some frame numbers will be skipped.</p></section>
+<section id="live"><h2>Use the live cameras</h2>
+<h3>1 · Connect the two computers</h3>
+<p>Use the Ubuntu Captury computer's client-facing Ethernet port or the same network switch. Leave the camera switch and camera addresses as configured. Check link lights at both ends. Wi-Fi can stay on if traffic to the server uses Ethernet.</p>
+<p>On the Captury computer, open <b>Captury Live → Network</b>. Find the connected Ethernet IPv4 address. Confirm it in Ubuntu with <code>ip -br -4 addr</code>. Our recording used <b>192.168.123.1</b>. Enter the address alone, without /16. The port is a separate number.</p>
+<details><summary>Direct cable with no DHCP</summary>
+<p>For a server at 192.168.123.1/16, one example of a free listener address is 192.168.123.2/16 with mask 255.255.0.0. Use this example only if the server has that subnet and the address is unused. On another subnet, choose an unused address within it. Keep the two IPs distinct.</p>
+<p>On Ubuntu use Settings → Network → Wired → IPv4 → Manual. On WSL configure the physical adapter in Windows under Settings → Network &amp; Internet → Ethernet → IP assignment → Edit. Leave gateway and DNS blank for an isolated cable. Restore automatic addressing when returning to a DHCP network.</p></details>
+<h3>2 · Check the capture area</h3>
+<label><input type="checkbox"> Camera views have appeared in the left sidebar and show current images.</label>
+<label><input type="checkbox"> One person is standing inside the highlighted circle and visible to the cameras.</label>
+<label><input type="checkbox"> I clicked Search in Captury Live and the skeleton follows the person's movement.</label>
+<h3>3 · Prepare the listener PC</h3>
+<p>Run once in Ubuntu. If venv is missing, install <code>python3-venv</code> on this PC first.</p>
+<pre>python3 -m venv .venv
+source .venv/bin/activate
+pip install -r listener/requirements.txt</pre>
+<p>In a new terminal, activate again with <code>source .venv/bin/activate</code>.</p>
+<h3>4 · Generate the commands</h3>
+<label>Captury computer's Ethernet IPv4 <input id="host" value="192.168.123.1"></label>
+<label>Captury TCP port <input type="number" min="1" max="65535" id="port" value="2101"></label>
+<p id="error" role="alert"></p>
+<p>Test the route and ping from the listener PC. Ping may be blocked. A successful TCP test confirms reachability to the service.</p>
+<pre id="route"></pre>
+<p>Start the listener. It connects to Captury and requests compressed TCP poses. Open <a href="http://localhost:8765/">localhost:8765</a> on the listener PC. Check the frame counter while the subject moves.</p>
+<pre id="command"></pre>
+<p>These fields change the commands on this page. Paste them into your Ubuntu terminal to run them.</p></section>
+<section id="checks"><h2>Find a connection problem</h2>
+<p>On the listener PC, use a second terminal with the environment activated. For live capture run</p><pre id="check"></pre>
+<p>For recorded playback run</p><pre>python3 listener/check_setup.py --fake</pre>
+<p>On the Ubuntu Captury computer run</p><pre id="server"></pre>
+<details><summary>No camera images</summary><p>Check camera power, switch uplink and link lights. If one tile is dark, check that camera's cable. If all tiles are missing, have the operator verify the camera interface and capture configuration.</p></details>
+<details><summary>Search cannot find the person</summary><p>Confirm the circle is inside the calibrated area. Clear obstructions and check several views. Repeat Search. Ask the operator to check calibration if tracking remains offset or unreliable.</p></details>
+<details><summary>TCP fails</summary><p>A server bind to 127.0.0.1 only accepts local connections. Check the Ethernet bind and port. In Windows PowerShell compare the result below with Ubuntu. If both fail, check the subnet, physical link and firewall with the administrator.</p><pre id="windows"></pre></details>
+<details><summary>TCP succeeds but no frames arrive</summary><p>Check the selected source. Live mode needs a tracked person and a successful SDK stream request. Replay needs both terminals and the --fake flag. If port 8765 is busy, stop the old listener in its own terminal.</p></details></section>
+<section id="scores"><h2>Read the dashboard</h2><p>The 3D view starts behind the subject. L and R identify the subject's elbows. Rotate view changes the camera angle. Pause view freezes the plots while acquisition continues.</p>
+<p>The worksheet combines measured arm angles with manual assessment inputs. The experimental hybrid adds back tilt and arm elevation, capped at 7. It has no validated action levels. Set weights in <code>listener/web/settings.json</code>.</p>
+<p>Warning thresholds, hold times, smoothing and grace periods are in <code>listener/web/posture-settings.json</code>. Reload after edits. The warnings measure whole-arm elevation. The hybrid uses upper-arm elevation.</p>
+<a href="#">Return to top</a></section></main>
+<script>
+const field = id => document.getElementById(id);
+function update() {
+    const host = field('host').value.trim();
+    const parts = host.split('.');
+    const port = field('port').valueAsNumber;
+    const valid = parts.length === 4 && parts.every(p => /^(0|[1-9][0-9]{0,2})$/.test(p) && Number(p) <= 255)
+        && Number.isInteger(port) && port > 0 && port <= 65535;
+    field('error').textContent = valid ? '' : 'Enter a four-part IPv4 address and a port from 1 to 65535.';
+    const options = '--host ' + host + ' --port ' + port;
+    const commands = {
+        route: 'ip route get ' + host + '\nping -c 3 -W 2 ' + host + '\n' +
+            'python3 -c "import socket; socket.create_connection((\'' + host + '\', ' + port + '), 3).close(); print(\'TCP OK\')"',
+        command: 'python listener/listener.py ' + options,
+        check: 'python listener/check_setup.py ' + options,
+        server: "ip -br -4 addr\nss -ltn 'sport = :" + port + "'",
+        windows: 'Test-NetConnection ' + host + ' -Port ' + port
+    };
+    for (const [id, command] of Object.entries(commands)) field(id).textContent = valid ? command : '';
+}
+document.addEventListener('input', update);
+update();
+</script></body></html>

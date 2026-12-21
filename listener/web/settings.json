@@ -1,0 +1,39 @@
+{
+  "reference": "ErgoPlus online RULA calculator. Manual scores are simulation assumptions.",
+  "upperArmDegrees": [
+    20,
+    45,
+    90
+  ],
+  "lowerArmMaxDegrees": 100,
+  "side": "left",
+  "armAdjustment": 0,
+  "forearmAdjustment": 0,
+  "wrist": 1,
+  "twist": 1,
+  "neck": 1,
+  "trunk": 1,
+  "legs": 2,
+  "armMuscle": 0,
+  "armLoad": 0,
+  "bodyMuscle": 0,
+  "bodyLoad": 0,
+  "lowerArmMinDegrees": 60,
+  "hybrid": {
+    "back": {
+      "startDegrees": 5,
+      "fullDegrees": 70,
+      "points": 2.5
+    },
+    "higherArm": {
+      "startDegrees": 15,
+      "fullDegrees": 135,
+      "points": 1.5
+    },
+    "otherArm": {
+      "startDegrees": 15,
+      "fullDegrees": 135,
+      "points": 0.5
+    }
+  }
+}

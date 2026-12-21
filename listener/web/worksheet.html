@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RULA lookup guide</title><link rel="stylesheet" href="theme.css">
+<style>table{border-collapse:collapse;width:100%;margin-bottom:2em}th,td{text-align:left;padding:.6em;border-bottom:1px solid #395068}th{position:sticky;top:0;background:#17263a}td:last-child{color:#9df6d4;font-weight:bold}a{color:#9df6d4}section{overflow-x:auto}</style>
+<main><p><a href="/">Return to dashboard</a></p><h1>RULA lookup guide</h1><p>These are worksheet scores. For example, Table A combines an upper arm score of 1, lower arm score of 1, wrist score of 1, and twist score of 2 to give an arm posture score of 2.</p><p>Edit the lookup results in the project's RULA Table Editor workbook, then run
+<code>python import_rula_tables.py "RULA Table Editor.xlsx"</code> from the project folder.
+Reload the dashboard after importing. Edited results form a custom scoring profile.</p><div id="tables"></div></main>
+<script type="module">
+const data = await (await fetch('tables.json')).json();
+for (const key of ['TABLE_A','TABLE_B','TABLE_C']) {
+    const t = data[key], section = document.createElement('section');
+    document.querySelector('#tables').append(section);
+    const heading = document.createElement('h2'), guide = document.createElement('p');
+    heading.textContent = key.replace('_',' ') + ' · ' + t.title;
+    guide.textContent = t.guide;
+    const table = document.createElement('table');
+    section.append(heading,guide,table);
+    const columns = [...t.inputs,t.result], header = table.createTHead().insertRow();
+    for (const name of columns) {
+        const th = document.createElement('th');
+        th.textContent = name;
+        header.append(th);
+    }
+    const body = table.createTBody();
+    for (const entry of t.rows) {
+        const row = body.insertRow();
+        for (const name of columns) row.insertCell().textContent = entry[name];
+    }
+}
+</script></html>

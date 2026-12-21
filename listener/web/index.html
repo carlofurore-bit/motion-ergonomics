@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Lab</title>
+<link rel="stylesheet" href="theme.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+<header><span class="brand"><i></i> MOTION LAB</span><span class="tag">Connecting</span></header>
+<section class="intro">
+<div><div class="eyebrow">MOTION CAPTURE / PREVIEW</div><h1>Tracking Studio</h1><p>Inspect the tracked skeleton in space and on the floor plane.</p></div>
+<div class="controls"><button id="pause" aria-pressed="false">Pause view</button></div>
+</section>
+<section class="stats" aria-label="Stream statistics">
+<div><span>STREAM STATUS</span><strong id="status" role="status">Waiting for server</strong></div>
+<div><span>FRAMES</span><strong id="frames">0 </strong></div>
+<div><span>TRACKED JOINTS</span><strong id="joints">—</strong></div>
+</section>
+<section class="posture-alert" aria-label="Posture warnings">
+<p id="posture-warning" role="status">Waiting for live pose data</p>
+<p id="posture-measurements"></p>
+</section>
+<p class="side-key">L and R mark the subject’s elbows. The 3D view starts behind the subject.</p>
+<section class="views" aria-label="Pose views">
+<article><div class="panel-head"><div><span class="eyebrow">01 / PERSPECTIVE</span><h2>3D pose</h2></div><button id="rotate" aria-pressed="false">Rotate view</button></div><canvas id="volume" aria-label="3D skeleton"></canvas></article>
+<article><div class="panel-head"><div><span class="eyebrow">02 / TOP DOWN</span><h2>Floor projection</h2></div><span class="axis">+X UP</span></div><canvas id="floor" aria-label="Floor projection and root trail"></canvas></article>
+</section>
+<section class="metrics" aria-label="Progress">
+<div class="rula-card" id="hybrid-card" data-level="0">
+<div class="rula-heading"><div><span class="eyebrow">EXPERIMENTAL / LIVE</span><h2>RULA hybrid</h2></div><output id="hybrid-value" class="rula-value">— / 7</output></div>
+<p id="hybrid-detail">Waiting for pose data</p>
+<progress id="hybrid" max="7" value="0" aria-label="Experimental hybrid score"></progress>
+<div class="rula-scale"><span>1 · lower</span><span>7 · higher</span></div>
+<p class="rula-note">Adds back tilt and both upper-arm elevations to the worksheet score, capped at 7. Custom weights have no validated action levels.</p>
+</div>
+<div class="rula-card" id="rula-card" data-level="0">
+<div class="rula-heading"><div><span class="eyebrow">POSTURE / LIVE ESTIMATE</span><h2>RULA worksheet</h2></div><output id="rula-value" class="rula-value">— <small>/ 7</small></output></div>
+<p id="rula-detail">Waiting for pose data</p>
+<details><summary>How this frame is scored</summary><p id="rula-breakdown"></p></details>
+<progress id="rula" max="7" value="0" aria-label="RULA posture estimate"></progress>
+<div class="rula-scale"><span>1 · lower</span><span>4 · investigate</span><span>7 · higher</span></div>
+<p class="rula-note">Selected arm updates with movement. Other inputs use assessment settings.</p>
+</div>
+</section>
+<details><summary>Assessment settings</summary><p>Choose the assessed arm. Arm and elbow angles come from the pose. Other scores are worksheet observations. Defaults are simulation assumptions. Edits apply to this page until reload.</p><form id="settings"></form><p id="feedback"></p><a href="worksheet.html">View lookup tables</a></details></main>
+</body>
+</html>
